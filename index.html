@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C-code Academy // Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#0b111a',     
+                            card: '#111827',   
+                            cardLight: '#1f2937',
+                            border: '#1f293b',
+                            accent: '#0ea5e9', 
+                            primary: '#ef4444', 
+                            text: '#f1f5f9',
+                            muted: '#94a3b8',
+                            success: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="h-screen flex flex-col text-brand-text bg-brand-bg overflow-hidden">
+
+    <header class="h-16 border-b border-brand-border/60 bg-brand-bg/80 backdrop-blur-md px-8 flex items-center justify-between z-50 shrink-0 select-none">
+        <div class="flex items-center gap-6">
+            <h1 class="text-xl font-black tracking-tighter text-white flex items-center gap-2">
+                <i data-lucide="code" class="text-brand-accent"></i> C-code Academy
+            </h1>
+            <nav class="flex items-center gap-1">
+                <button onclick="switchTab('inicio')" id="btn-tab-inicio" class="px-4 py-2 text-sm font-bold flex items-center gap-2 transition-all rounded-lg bg-brand-cardLight text-white">
+                    <i data-lucide="home" class="w-4 h-4"></i> Início
+                </button>
+                <button onclick="switchTab('curriculo')" id="btn-tab-curriculo" class="px-4 py-2 text-sm font-bold flex items-center gap-2 transition-all rounded-lg text-brand-muted hover:text-white">
+                    <i data-lucide="map" class="w-4 h-4"></i> Percurso do Curso
+                </button>
+            </nav>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-3">
+                <div class="flex flex-col items-end">
+                    <span class="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Progresso Geral</span>
+                    <span id="nav-progress-text" class="text-xs font-black text-brand-accent">0% concluído</span>
+                </div>
+                <div class="w-24 bg-brand-cardLight h-2 rounded-full overflow-hidden border border-brand-border">
+                    <div id="nav-progress-bar" class="bg-brand-accent h-full w-[0%] transition-all duration-500"></div>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-accent to-blue-500 flex items-center justify-center font-bold border-2 border-brand-border text-white">R</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-hidden relative">
+        
+        <section id="pane-inicio" class="h-full overflow-y-auto p-8 space-y-10 tab-pane">
+            <div class="w-full bg-gradient-to-r from-brand-card to-brand-bg border border-brand-border p-10 rounded-[2rem] flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="space-y-4">
+                    <span id="welcome-level-text" class="text-xs font-bold text-brand-accent uppercase tracking-widest">Carregando módulo atual...</span>
+                    <h2 id="welcome-title-text" class="text-4xl font-black text-white">Trilha C Completa</h2>
+                    <p id="welcome-desc-text" class="text-brand-muted text-sm max-w-md">Carregando seu progresso no curso...</p>
+                    <button onclick="switchTab('curriculo')" class="px-6 py-3 bg-brand-accent hover:bg-sky-400 text-brand-bg font-black rounded-xl transition-all flex items-center gap-2">
+                        Continuar Aprendendo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                
+                <div class="bg-brand-bg/50 p-6 rounded-2xl border border-brand-border text-center min-w-[240px]">
+                    <div id="card-progress-percent" class="text-4xl font-black text-white">0%</div>
+                    <div class="text-[10px] text-brand-muted uppercase font-bold tracking-wider mt-1">Conclusão Geral do Curso</div>
+                    <div class="w-full bg-brand-border h-2 rounded-full mt-4 overflow-hidden">
+                        <div id="card-progress-bar" class="bg-brand-accent h-full w-[0%] transition-all duration-500"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-brand-card border border-brand-border p-6 rounded-2xl flex items-center gap-4">
+                    <i data-lucide="book-open" class="w-8 h-8 text-brand-accent"></i>
+                    <div>
+                        <div id="stat-lessons-read" class="text-xl font-black text-white">0 / 12</div>
+                        <div class="text-xs text-brand-muted font-bold">Atividades Concluídas</div>
+                    </div>
+                </div>
+                <div class="bg-brand-card border border-brand-border p-6 rounded-2xl flex items-center gap-4">
+                    <i data-lucide="award" class="w-8 h-8 text-brand-accent"></i>
+                    <div>
+                        <div id="stat-rank-text" class="text-sm font-black text-white">Iniciante</div>
+                        <div class="text-xs text-brand-muted font-bold">Seu Status Atual</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4 text-brand-accent"></i> Seu Desempenho por Módulo
+                </h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-brand-card border border-brand-border p-5 rounded-2xl space-y-2">
+                        <div class="flex justify-between items-start">
+                            <span class="text-[10px] font-mono text-brand-accent font-bold uppercase">Módulo 1</span>
+                            <span id="mod-status-0" class="text-[10px] bg-brand-border px-2 py-0.5 rounded font-bold text-brand-muted">Pendente</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white">Fundamentos Básicos</h4>
+                        <p class="text-[11px] text-brand-muted">Variáveis, sintaxe e condições iniciais.</p>
+                    </div>
+                    <div class="bg-brand-card border border-brand-border p-5 rounded-2xl space-y-2">
+                        <div class="flex justify-between items-start">
+                            <span class="text-[10px] font-mono text-brand-accent font-bold uppercase">Módulo 2</span>
+                            <span id="mod-status-1" class="text-[10px] bg-brand-border px-2 py-0.5 rounded font-bold text-brand-muted">Bloqueado</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white">Loops & Vetores</h4>
+                        <p class="text-[11px] text-brand-muted">Estruturas de repetição for/while e listas.</p>
+                    </div>
+                    <div class="bg-brand-card border border-brand-border p-5 rounded-2xl space-y-2">
+                        <div class="flex justify-between items-start">
+                            <span class="text-[10px] font-mono text-brand-accent font-bold uppercase">Módulo 3</span>
+                            <span id="mod-status-2" class="text-[10px] bg-brand-border px-2 py-0.5 rounded font-bold text-brand-muted">Bloqueado</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white">Funções & Memória</h4>
+                        <p class="text-[11px] text-brand-muted">Criação de escopos e ponteiros RAM.</p>
+                    </div>
+                    <div class="bg-brand-card border border-brand-border p-5 rounded-2xl space-y-2">
+                        <div class="flex justify-between items-start">
+                            <span class="text-[10px] font-mono text-brand-accent font-bold uppercase">Módulo 4</span>
+                            <span id="mod-status-3" class="text-[10px] bg-brand-border px-2 py-0.5 rounded font-bold text-brand-muted">Bloqueado</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white">C Avançado Real</h4>
+                        <p class="text-[11px] text-brand-muted">Structs, Malloc e manipulação de Arquivos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pane-curriculo" class="h-full overflow-hidden p-6 hidden tab-pane flex gap-6">
+            
+            <div class="w-72 border-r border-brand-border/60 pr-6 flex flex-col items-center space-y-3 select-none shrink-0 overflow-y-auto pb-12">
+                <div class="text-center w-full bg-brand-card p-3 rounded-xl border border-brand-border/50 mb-2">
+                    <span class="text-[9px] font-mono tracking-widest text-brand-accent uppercase block">Linha do Tempo</span>
+                    <h3 class="text-xs font-black text-white mt-0.5">Do Zero ao Avançado</h3>
+                </div>
+
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(0)" id="node-0" class="w-12 h-12 rounded-full bg-brand-accent text-brand-bg flex items-center justify-center font-black text-base transition-all border-4 border-brand-bg relative z-10"><i data-lucide="book-open" class="w-4 h-4"></i></button>
+                    <span class="text-[10px] font-bold text-white mt-1 text-center" id="node-text-0">0. Introdução</span>
+                    <div id="line-0" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(1)" id="node-1" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">1</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-1">1. Estrutura Base</span>
+                    <div id="line-1" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(2)" id="node-2" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">2</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-2">2. Condicionais</span>
+                    <div id="line-2" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(3)" id="node-3" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">3</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-3">3. Loops While</span>
+                    <div id="line-3" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(4)" id="node-4" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">4</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-4">4. Loops For</span>
+                    <div id="line-4" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(5)" id="node-5" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">5</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-5">5. Arrays/Vetores</span>
+                    <div id="line-5" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(6)" id="node-6" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">6</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-6">6. Funções</span>
+                    <div id="line-6" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(7)" id="node-7" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">7</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-7">7. Ponteiros I</span>
+                    <div id="line-7" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(8)" id="node-8" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">8</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-8">8. Ponteiros II</span>
+                    <div id="line-8" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(9)" id="node-9" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">9</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-9">9. Structs</span>
+                    <div id="line-9" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(10)" id="node-10" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">10</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-10">10. Malloc</span>
+                    <div id="line-10" class="w-0.5 h-6 bg-brand-border my-0.5"></div>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <button onclick="carregarConteudoCurso(11)" id="node-11" class="w-12 h-12 rounded-full bg-brand-card border-4 border-brand-border text-brand-muted flex items-center justify-center font-black text-sm transition-all relative z-10">11</button>
+                    <span class="text-[10px] font-bold text-brand-muted mt-1 text-center" id="node-text-11">11. Arquivos</span>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto bg-brand-card/30 border border-brand-border/40 rounded-2xl p-6">
+                <div id="conteudo-vazio" class="h-full flex flex-col items-center justify-center text-center p-8 min-h-[400px]">
+                    <i data-lucide="map-pin" class="w-12 h-12 text-brand-muted mb-4 animate-bounce"></i>
+                    <h3 class="font-bold text-white">Sua jornada começa aqui</h3>
+                    <p class="text-xs text-brand-muted max-w-xs mt-1">Clique no nó "0. Introdução" para abrir o manifesto e desbloquear o ecossistema do C.</p>
+                </div>
+
+                <div id="container-estudo" class="hidden space-y-6">
+                    <div class="border-b border-brand-border/60 pb-4">
+                        <span id="curso-tag" class="text-[10px] font-mono uppercase bg-brand-cardLight px-2.5 py-1 rounded text-brand-accent font-bold">Tag</span>
+                        <h3 id="curso-titulo" class="text-2xl font-black text-white mt-2">Título</h3>
+                    </div>
+
+                    <div id="modulo-introducao-texto" class="hidden"></div>
+
+                    <div id="modulo-desafio-blocos" class="hidden space-y-6">
+                        <p id="curso-explicacao" class="text-xs text-brand-text leading-relaxed bg-brand-bg/50 p-4 rounded-xl border border-brand-border/40 font-medium"></p>
+                        <div class="bg-brand-card border border-brand-border p-6 rounded-2xl space-y-4 shadow-sm">
+                            <div class="bg-brand-bg border-2 border-dashed border-brand-border p-4 rounded-xl min-h-[140px] flex flex-col justify-start gap-1.5 shadow-inner" id="workspace-blocos"></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="pool-blocos"></div>
+                        </div>
+                    </div>
+
+                    <div id="action-bar-footer" class="flex gap-3"></div>
+                    <div id="desafio-feedback" class="p-3 rounded-xl text-xs font-mono hidden"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/database.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
